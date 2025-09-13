@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản trị BĐS Minh Hiếu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-purple-600 to-indigo-600 shadow-md sticky top-0 z-50">
+    <div class="container mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
+      <h1 class="text-xl sm:text-2xl font-bold text-white">Quản trị BĐS Minh Hiếu</h1>
+      <button onclick="logout()" class="text-white font-medium hover:underline">Đăng xuất</button>
+    </div>
+  </header>
+
+  <main class="container mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Menu nút -->
+    <div class="flex flex-wrap gap-3 mb-6">
+      <button id="btnAdd" class="px-4 py-2 bg-purple-600 text-white rounded-lg shadow hover:bg-purple-700 transition">➕ Đăng tin</button>
+      <button id="btnList" class="px-4 py-2 bg-gray-600 text-white rounded-lg shadow hover:bg-gray-700 transition">📋 Danh sách</button>
+    </div>
+
+    <!-- Form thêm / sửa -->
+    <section id="formSection" class="hidden">
+      <form id="addForm" class="bg-white p-5 sm:p-6 rounded-xl shadow-lg space-y-4">
+        <input type="hidden" id="editId">
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div>
+            <label class="block font-semibold mb-1">Tiêu đề</label>
+            <input id="title" type="text" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-400" required>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Loại BĐS</label>
+            <!-- Admin chọn loại hình -->
+<select id="type" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-400" required>
+  <option value="">-- Chọn loại --</option>
+  <option value="căn hộ">Căn hộ</option>
+  <option value="nhà riêng">Nhà riêng</option>
+  <option value="đất nền">Đất nền</option>
+  <option value="biệt thự">Biệt thự</option>
+  <option value="nhà phố">Nhà phố</option>
+</select>
+
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold mb-1">Mô tả</label>
+          <textarea id="description" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-400" rows="4" required></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+          <div>
+            <label class="block font-semibold mb-1">Giá (VNĐ)</label>
+            <input id="price" type="text" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-400" required>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Diện tích (m²)</label>
+            <input id="area" type="number" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-400" required>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Số phòng</label>
+            <input id="rooms" type="number" class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-400" required>
+          </div>
+        </div>
+
+       <div>
+  <label for="address" class="block font-semibold mb-1">Khu vực</label>
+  <select id="address" required
+    class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-400">
+    <option value="">-- Chọn khu vực --</option>
+    <option value="hà nội">Hà Nội</option>
+    <option value="tp.hcm">TP.HCM</option>
+    <option value="đà nẵng">Đà Nẵng</option>
+    <option value="bình dương">Bình Dương</option>
+    <option value="cần thơ">Cần Thơ</option>
+    <option value="khác">Khác</option>
+  </select>
+</div>
+
+
+        <div>
+          <label class="block font-semibold mb-1">Hình ảnh</label>
+          <input id="images" type="file" multiple class="w-full">
+          <div id="preview" class="flex flex-wrap mt-3 gap-2"></div>
+        </div>
+
+        <div>
+          <label class="flex items-center gap-2">
+            <input type="checkbox" id="featured" class="w-4 h-4">
+            <span>Bài đăng nổi bật</span>
+          </label>
+        </div>
+
+        <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-lg shadow-lg transition">
+          💾 Lưu tin
+        </button>
+      </form>
+    </section>
+
+    <!-- Danh sách -->
+    <section id="listSection">
+      <div class="bg-white rounded-xl shadow-lg overflow-x-auto">
+        <table class="w-full text-left border-collapse min-w-[600px]">
+          <thead class="bg-purple-600 text-white">
+            <tr>
+              <th class="p-3">ID</th>
+              <th class="p-3">Tiêu đề</th>
+              <th class="p-3">Loại</th>
+              <th class="p-3">Giá</th>
+              <th class="p-3">Ngày</th>
+              <th class="p-3 text-center">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="propertyList" class="divide-y">
+            <!-- Render ở JS -->
+          </tbody>
+        </table>
+        <div id="emptyMessage" class="hidden text-center py-6 text-gray-500">Chưa có tin đăng nào.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let properties = JSON.parse(localStorage.getItem("properties")) || [];
+
+    const btnAdd = document.getElementById("btnAdd");
+    const btnList = document.getElementById("btnList");
+    const formSection = document.getElementById("formSection");
+    const listSection = document.getElementById("listSection");
+    const addForm = document.getElementById("addForm");
+    const preview = document.getElementById("preview");
+    const priceInput = document.getElementById("price");
+
+    // Format số có dấu phẩy
+    priceInput.addEventListener("input", () => {
+      let value = priceInput.value.replace(/\D/g, "");
+      priceInput.value = value.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    });
+
+    function parsePrice(val) {
+      return +val.replace(/,/g, "");
+    }
+
+    // Convert file sang base64
+    function toBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Preview hình ảnh
+    document.getElementById("images").addEventListener("change", () => {
+      preview.innerHTML = "";
+      [...document.getElementById("images").files].forEach(file => {
+        const url = URL.createObjectURL(file);
+        const img = document.createElement("img");
+        img.src = url;
+        img.className = "w-20 h-20 object-cover rounded border";
+        preview.appendChild(img);
+      });
+    });
+
+    // Hiển thị danh sách
+    function renderList() {
+      const tbody = document.getElementById("propertyList");
+      const emptyMessage = document.getElementById("emptyMessage");
+      tbody.innerHTML = "";
+
+      if (properties.length === 0) {
+        emptyMessage.classList.remove("hidden");
+        return;
+      } else {
+        emptyMessage.classList.add("hidden");
+      }
+
+      properties.forEach((prop, index) => {
+        tbody.innerHTML += `
+          <tr class="${index % 2 === 0 ? 'bg-gray-50' : 'bg-white'} hover:bg-purple-50 transition">
+            <td class="p-3">${prop.id}</td>
+            <td class="p-3 font-medium">${prop.title}</td>
+            <td class="p-3">${prop.type}</td>
+            <td class="p-3 text-purple-600 font-semibold">${prop.price.toLocaleString("vi-VN")} VNĐ</td>
+            <td class="p-3">
+  ${prop.createdAt ? new Date(prop.createdAt).toLocaleDateString("vi-VN") : ""}
+</td>
+
+            <td class="p-3 text-center space-x-2">
+              <button onclick="editPost(${prop.id})" class="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 transition">Sửa</button>
+              <button onclick="deletePost(${prop.id})" class="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600 transition">Xóa</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function resetIds() {
+      properties.forEach((p, i) => p.id = i + 1);
+    }
+
+    function saveData() {
+      localStorage.setItem("properties", JSON.stringify(properties));
+      renderList();
+    }
+
+    // Thêm / sửa
+    addForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      let images = [];
+      for (let file of document.getElementById("images").files) {
+        images.push(await toBase64(file));
+      }
+
+const newPost = {
+  id: properties.length + 1,
+  title: document.getElementById("title").value.trim(),
+  description: document.getElementById("description").value.trim(),
+  type: document.getElementById("type").value,
+  price: parsePrice(priceInput.value),
+  address: document.getElementById("address").value.trim(),
+  area: +document.getElementById("area").value,
+  rooms: +document.getElementById("rooms").value,
+  images,
+  featured: document.getElementById("featured").checked,
+  isFeatured: document.getElementById("featured").checked, // index.html đọc được
+  createdAt: new Date().toISOString() // chỉ giữ 1 trường ngày duy nhất
+};
+
+
+
+      const editId = document.getElementById("editId").value;
+      if (editId) {
+        const index = properties.findIndex(p => p.id == editId);
+        properties[index] = {...newPost, id: +editId};
+      } else {
+        properties.push(newPost);
+      }
+
+      resetIds();
+      saveData();
+      addForm.reset();
+      preview.innerHTML = "";
+      formSection.classList.add("hidden");
+      listSection.classList.remove("hidden");
+    });
+
+    // Sửa
+    window.editPost = function(id) {
+      const prop = properties.find(p => p.id == id);
+      if (!prop) return;
+
+      document.getElementById("editId").value = prop.id;
+      document.getElementById("title").value = prop.title;
+      document.getElementById("description").value = prop.description;
+      document.getElementById("type").value = prop.type;
+      priceInput.value = prop.price.toLocaleString("vi-VN");
+      document.getElementById("area").value = prop.area;
+      document.getElementById("rooms").value = prop.rooms;
+      document.getElementById("address").value = prop.address;
+      document.getElementById("featured").checked = prop.featured;
+
+      formSection.classList.remove("hidden");
+      listSection.classList.add("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    // Xóa
+    window.deletePost = function(id) {
+      if (confirm("Xóa tin này?")) {
+        properties = properties.filter(p => p.id !== id);
+        resetIds();
+        saveData();
+      }
+    };
+
+    // Toggle
+    btnAdd.onclick = () => {
+      formSection.classList.remove("hidden");
+      listSection.classList.add("hidden");
+      addForm.reset();
+      preview.innerHTML = "";
+      document.getElementById("editId").value = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    btnList.onclick = () => {
+      formSection.classList.add("hidden");
+      listSection.classList.remove("hidden");
+      renderList();
+    };
+
+    // Logout
+    function logout() {
+      localStorage.removeItem("authUser");
+      window.location.href = "admin.html";
+    }
+
+    renderList();
+  </script>
+</body>
+</html>
